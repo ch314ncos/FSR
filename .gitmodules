@@ -1,0 +1,3 @@
+[submodule "Cpp/TexasHoldem"]
+	path = Cpp/TexasHoldem
+	url = git@github.com:ch314ncos/TexasHoldem.git
