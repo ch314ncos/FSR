@@ -20,10 +20,10 @@ class Deque {
         {}
 
     private:
-        Node(const Node&);
-        Node& operator=(const Node&);
-        Node(Node&&);
-        Node& operator=(Node&&);
+        Node(const Node&) = delete;
+        Node& operator=(const Node&) = delete;
+        Node(Node&&) = delete;
+        Node& operator=(Node&&) = delete;
     };
 
     Node* head_, *tail_;
