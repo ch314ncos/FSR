@@ -1,0 +1,1 @@
+check hws/hw051126 files with _pattern. Defined Prototype pattern
