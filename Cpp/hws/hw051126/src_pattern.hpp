@@ -1,4 +1,3 @@
-#pragma once
 #include <map>
 #include <string>
 
@@ -32,13 +31,16 @@ const char* strWeapon(Weapon p);
 
 class Warrior: virtual public Character {
 protected:
-    Weapon w;
+    Weapon weapon;
     int strength; // коэф силы
 public:
     Warrior(Weapon, int);
     void train();
     virtual int physicalDamage() const; 
     virtual ~Warrior() {};
+
+    void setWeapon(Weapon weap);
+    void setStrength(int stren);
 };
 
 enum Power { Fire, Ice };
@@ -47,21 +49,26 @@ const char* strPower(Power p);
 class Mage: virtual public Character {
 protected:
     int mana;
-    Power p;
+    Power power;
 public:
     Mage(Power);
     void restoreMana();
     virtual int magicDamage() const;
     virtual ~Mage() {};
+
+    void setMana(int mn);
+    void setPower(Power p);
 };
 
 class Healer : virtual public Character {
 protected:
-    int healingPower;
+    int healingCount;
 public:
     Healer(int);
     virtual void heal(Character&);
     virtual ~Healer() {}
+
+    void setHealingCount(int hlCount);
 };
 
 enum Armor {NoArmour, Leather, Steel, Netherite};
@@ -70,7 +77,7 @@ const char* strArmor(Armor);
 // Наследование от одного класса
 class Knight : public Warrior {
 private:
-    Armor a; 
+    Armor armor; 
 public:
     Knight(Weapon, int, Armor);
 
@@ -78,6 +85,8 @@ public:
     void getInfo() const override;
     void takeDamage(int) override;
     Character* clone() const override;
+
+    void setArmor(Armor arm);
 
     ~Knight() {}
 };
@@ -109,7 +118,7 @@ public:
 // Наследование от двух классов
 class Paladin : public Warrior, public Healer {
 public:
-    Paladin(Weapon, int, int);
+    Paladin(Weapon, int stren, int hlCount);
 
     // во время аттаки ресторит 10% хп от дамага нанесенного
     // нанесенный урон узнать можно двумя вызовами getHP у цели
@@ -126,7 +135,7 @@ class Archon : public Warrior,
                public Mage,
                public Healer {
 public:
-    Archon(Weapon, int, Power, int);
+    Archon(Weapon, int stren, Power, int hlCount);
 
     // во время аттаки восстанавливет 20 % хп от нанесенного урона
     // аттакует всеми и оружием и магией, ресторит ману тоже

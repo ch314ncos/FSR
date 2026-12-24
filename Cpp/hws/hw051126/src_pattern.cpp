@@ -3,25 +3,26 @@
 
 using namespace std;
 
-Character* Knight::clone() const {
-    return new Knight(*this);
-}
+Character* Knight::clone() const { return new Knight(*this); }
 
-Character* Sorcerer::clone() const {
-    return new Sorcerer(*this);
-}
+Character* Sorcerer::clone() const { return new Sorcerer(*this); }
 
-Character* Priest::clone() const {
-    return new Priest(*this);
-}
+Character* Priest::clone() const { return new Priest(*this);  }
 
-Character* Paladin::clone() const {
-    return new Paladin(*this);
-}
+Character* Paladin::clone() const { return new Paladin(*this); }
 
-Character* Archon::clone() const {
-    return new Archon(*this);
-}
+Character* Archon::clone() const { return new Archon(*this); }
+
+void Warrior::setWeapon(Weapon weap) { weapon = weap; }
+void Warrior::setStrength(int stren) { strength = stren; }
+void Knight::setArmor(Armor arm) { armor = arm; }
+
+void Mage::setMana(int mn) { mana = mn; }
+void Mage::setPower(Power p) { power = p; }
+
+void Healer::setHealingCount(int hlCount) { healingCount = hlCount; }
+
+
 
 CharacterRegistry::~CharacterRegistry() {
     for (std::pair<const string, Character*>& pair : prototypes) {
@@ -46,18 +47,15 @@ Character* CharacterRegistry::createClone(const std::string& key) const {
 }
 
 
-using namespace std;
-
 const int MAX_HP = 100;
 const int MAX_MANA = 100;
 const int MAX_STRENGTH = 5;
+const int BASE_MANA_COST = 20;
 
 Character::Character() : hp(MAX_HP) {}
 
-int Character::getHP() const {
-    return hp;
-}
-
+int Character::getHP() const { return hp; } 
+ 
 void Character::takeDamage(int damage) {
     if (damage > 0) {
         hp -= damage;
@@ -78,13 +76,13 @@ void Character::restoreHP(int amount) {
 const char* strWeapon(Weapon w) {
     switch (w) {
         case Knife: return "Knife";
-        case Gun:   return "Gun";
-        default:    return "Unknown";
+        case Gun: return "Gun";
+        default: return "Unknown";
     }
 }
 
 Warrior::Warrior(Weapon weapon, int str)
-    : w(weapon), strength(str) 
+    : weapon(weapon), strength(str) 
 {
     if (strength < 1)
         strength = 1;
@@ -102,9 +100,9 @@ void Warrior::train() {
 int Warrior::physicalDamage() const {
     int baseDamage = 0;
 
-    switch (w) {
+    switch (weapon) {
         case Knife: baseDamage = 10; break;
-        case Gun:   baseDamage = 20; break;
+        case Gun: baseDamage = 20; break;
     }
 
     return baseDamage * strength;
@@ -113,13 +111,13 @@ int Warrior::physicalDamage() const {
 const char* strPower(Power p) {
     switch (p) {
         case Fire: return "Fire";
-        case Ice:  return "Ice";
-        default:   return "Unknown";
+        case Ice: return "Ice";
+        default: return "Unknown";
     }
 }
 
 Mage::Mage(Power power)
-    : mana(MAX_MANA), p(power) {}
+    : mana(MAX_MANA), power(power) {}
 
 void Mage::restoreMana() {
     mana += 20;
@@ -131,42 +129,41 @@ void Mage::restoreMana() {
 }
 
 int Mage::magicDamage() const {
-    switch (p) {
+    switch (power) {
         case Fire: return 35;
-        case Ice:  return 25;
-        default:   return 0;
+        case Ice: return 25;
+        default: return 0;
     }
 }
 
 Healer::Healer(int power)
-    : healingPower(power > 0 ? power : 0) {}
+    : healingCount(power > 0 ? power : 0) {}
 
 void Healer::heal(Character& target) {
-    target.restoreHP(healingPower);
+    target.restoreHP(healingCount);
 
     cout << "Healer_person heals for "
-         << healingPower << " HP" << endl;
+         << healingCount << " HP" << endl;
 }
 
 const char* strArmor(Armor a) {
     switch (a) {
-        case NoArmour:  return "No armour";
-        case Leather:   return "Leather";
-        case Steel:     return "Steel";
+        case NoArmour: return "No armour";
+        case Leather: return "Leather";
+        case Steel: return "Steel";
         case Netherite: return "Netherite";
-        default:        return "Unknown";
+        default: return "Unknown";
     }
 }
 
 Knight::Knight(Weapon weapon, int str, Armor armor)
-    : Character(), Warrior(weapon, str), a(armor) {}
-
+    : Character(), Warrior(weapon, str), armor(armor) {}
 
 void Knight::attack(Character& target) {
-    int damage = this->physicalDamage();
+    int damage = physicalDamage();
 
     cout << "Knight attacks with "
-         << strWeapon(w)
+         << strWeapon(weapon)
          << " (damage: " << damage << ")" << endl;
 
     target.takeDamage(damage);
@@ -175,10 +172,10 @@ void Knight::attack(Character& target) {
 void Knight::takeDamage(int damage) {
     double reduction = 0.0;
 
-    switch (a) {
-        case NoArmour:  reduction = 0.0; break;
-        case Leather:   reduction = 0.2; break;
-        case Steel:     reduction = 0.4; break;
+    switch (armor) {
+        case NoArmour: reduction = 0.0; break;
+        case Leather: reduction = 0.2; break;
+        case Steel: reduction = 0.4; break;
         case Netherite: reduction = 0.6; break;
     }
 
@@ -187,14 +184,14 @@ void Knight::takeDamage(int damage) {
     cout << "Knight blocks "
          << reduction * 100 << "% of damage" << endl;
 
-    this->Character::takeDamage(actualDamage);
+    Character::takeDamage(actualDamage);
 }
 
 void Knight::getInfo() const {
     cout << "Knight | HP: " << hp
-         << " | Weapon: " << strWeapon(w)
+         << " | Weapon: " << strWeapon(weapon)
          << " | Strength: " << strength
-         << " | Armor: " << strArmor(a)
+         << " | Armor: " << strArmor(armor)
          << endl;
 }
 
@@ -203,18 +200,16 @@ Sorcerer::Sorcerer(Power power)
 
 
 void Sorcerer::attack(Character& target) {
-    const int manaCost = 20;
-
-    if (mana < manaCost) {
+    if (mana < BASE_MANA_COST) {
         cout << "Not enough mana!" << endl;
     } 
     else {
-        mana -= manaCost;
+        mana -= BASE_MANA_COST;
     
-        int damage = this->magicDamage();
+        int damage = magicDamage();
     
         cout << "Sorcerer casts "
-             << strPower(p)
+             << strPower(power)
              << " (damage: " << damage
              << ", mana: " << mana << ")" << endl;
     
@@ -227,7 +222,7 @@ void Sorcerer::attack(Character& target) {
 void Sorcerer::getInfo() const {
     cout << "Sorcerer | HP: " << hp
          << " | Mana: " << mana
-         << " | Power: " << strPower(p)
+         << " | Power: " << strPower(power)
          << endl;
 }
 
@@ -235,31 +230,30 @@ void Sorcerer::getInfo() const {
 Priest::Priest(int power)
     : Character(), Healer(power) {}
 
-// сомнительно но окей
 void Priest::attack(Character& target) {
     heal(target);
 }
 
 void Priest::getInfo() const {
     cout << "Priest | HP: " << hp
-         << " | Healing power: " << healingPower
+         << " | Healing power: " << healingCount
          << endl;
 }
 
-Paladin::Paladin(Weapon weapon, int str, int healPower)
+Paladin::Paladin(Weapon weapon, int str, int hlCount)
     : Character(),
       Warrior(weapon, str),
-      Healer(healPower) 
+      Healer(hlCount) 
 {}
 
 
 void Paladin::attack(Character& target) {
     int oldHP = target.getHP();
 
-    int damage = this->physicalDamage();
+    int damage = physicalDamage();
 
     cout << "Paladin attacks with "
-         << strWeapon(w)
+         << strWeapon(weapon)
          << " (damage: " << damage << ")" << endl;
 
     target.takeDamage(damage);
@@ -270,48 +264,44 @@ void Paladin::attack(Character& target) {
 
     int restored = dealtDamage * 0.1;
 
-    this->restoreHP(restored);
+    restoreHP(restored);
 
-    cout << "Paladin restores "
-         << restored << " HP" << endl;
+    cout << "Paladin restores " << restored << " HP" << endl;
 }
 
 void Paladin::getInfo() const {
     cout << "Paladin | HP: " << hp
-         << " | Weapon: " << strWeapon(w)
+         << " | Weapon: " << strWeapon(weapon)
          << " | Strength: " << strength
-         << " | Healing power: " << healingPower
+         << " | Healing power: " << healingCount
          << endl;
 }
 
 Archon::Archon(Weapon weapon, int str,
-               Power power, int healPower)
+               Power power, int hlCount)
     : Character(),
       Warrior(weapon, str),
       Mage(power),
-      Healer(healPower) 
+      Healer(hlCount) 
 {}
 
 
 void Archon::attack(Character& target) {
     int oldHP = target.getHP();
 
-    int damage = this->physicalDamage();
+    int damage = physicalDamage();
 
-    cout << "Archon physical attack: "
-         << damage << endl;
+    cout << "Archon physical attack: " << damage << endl;
 
     target.takeDamage(damage);
 
-    const int manaCost = 20;
+    if (mana >= BASE_MANA_COST) {
+        mana -= BASE_MANA_COST;
 
-    if (mana >= manaCost) {
-        mana -= manaCost;
-
-        damage = this->magicDamage();
+        damage = magicDamage();
 
         cout << "Archon casts "
-             << strPower(p)
+             << strPower(power)
              << " (damage: " << damage << ")" << endl;
 
         target.takeDamage(damage);
@@ -328,21 +318,20 @@ void Archon::attack(Character& target) {
 
     int restored = dealtDamage * 0.2;
 
-    this->restoreHP(restored);
+    restoreHP(restored);
 
-    cout << "Archon restores "
-         << restored << " HP" << endl;
+    cout << "Archon restores " << restored << " HP" << endl;
 
-    this->restoreMana();
+    restoreMana();
 }
 
 void Archon::getInfo() const {
     cout << "Archon | HP: " << hp
          << " | Mana: " << mana
-         << " | Weapon: " << strWeapon(w)
+         << " | Weapon: " << strWeapon(weapon)
          << " | Strength: " << strength
-         << " | Power: " << strPower(p)
-         << " | Healing power: " << healingPower
+         << " | Power: " << strPower(power)
+         << " | Healing power: " << healingCount
          << endl;
 }
 

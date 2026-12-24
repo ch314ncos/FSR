@@ -3,44 +3,87 @@
 
 int main() {
     CharacterRegistry registry;
-
-    // 1. Создаём и регистрируем эталонных персонажей (прототипы)
-    registry.registerPrototype("elite_knight", new Knight(Gun, 5, Netherite));
-    registry.registerPrototype("fire_mage", new Sorcerer(Fire));
-    registry.registerPrototype("boss_archon", new Archon(Gun, 4, Fire, 30));
-
-    // 2. Создаём копии через прототип (без явного вызова new Knight / new Archon)
-    Character* knight1 = registry.createClone("elite_knight");
-    Character* knight2 = registry.createClone("elite_knight");
-    Character* mage = registry.createClone("fire_mage");
-    Character* boss = registry.createClone("boss_archon");
-
     BattleArena arena;
 
-    std::cout << "Created clones"<< std::endl;
-    arena.showCharacter(*knight1);
+    // регаем прототиипы
+    registry.registerPrototype("elite_knight",  new Knight(Knife, 3, Netherite));
+    registry.registerPrototype("fire_mage", new Sorcerer(Fire));
+    registry.registerPrototype("high_priest", new Priest(25));
+    registry.registerPrototype("royal_paladin", new Paladin(Gun, 4, 20));
+    registry.registerPrototype("boss_archon", new Archon(Gun, 5, Fire, 30));
+
+    // клонируем
+    Character* knight = registry.createClone("elite_knight");
+    Character* mage = registry.createClone("fire_mage");
+    Character* priest = registry.createClone("high_priest");
+    Character* paladin = registry.createClone("royal_paladin");
+    Character* archon = registry.createClone("boss_archon");
+
+    // смотрим начальное состояние
+    std::cout << "Prototypes" << std::endl;
+    arena.showCharacter(*knight);
     arena.showCharacter(*mage);
-    arena.showCharacter(*boss);
+    arena.showCharacter(*priest);
+    arena.showCharacter(*paladin);
+    arena.showCharacter(*archon);
 
-    // 3. Проводим бой между клонами
-    arena.fight(*knight1, *boss);
-    arena.fight(*mage, *knight2);
+    // настраиваем копии через сеттеры
+    if (Knight* kn = dynamic_cast<Knight*>(knight)) {
+        kn->setWeapon(Gun);
+        kn->setStrength(1);
+        kn->setArmor(Leather);
+    }
 
-    std::cout << "\nState after battle" << std::endl;
-    arena.showCharacter(*boss);
-    arena.showCharacter(*knight2);
+    if (Sorcerer* s = dynamic_cast<Sorcerer*>(mage)) {
+        s->setMana(60);
+        s->setPower(Ice);
+    }
 
-    // 4. Убеждаемся, что эталон в реестре не пострадал
-    Character* freshBoss = registry.createClone("boss_archon");
-    std::cout << "\nFresh clone from untouched prototype" << std::endl;
-    arena.showCharacter(*freshBoss);
+    if (Priest* p = dynamic_cast<Priest*>(priest)) {
+        p->setHealingCount(40);
+    }
+
+    if (Paladin* pal = dynamic_cast<Paladin*>(paladin)) {
+        pal->setWeapon(Knife);
+        pal->setStrength(2);
+        pal->setHealingCount(35);
+    }
+
+    if (Archon* a = dynamic_cast<Archon*>(archon)) {
+        a->setWeapon(Knife);
+        a->setStrength(2);
+        a->setMana(80);
+        a->setPower(Ice);
+        a->setHealingCount(15);
+    }
+
+    std::cout << "\nModified clones" << std::endl;
+    arena.showCharacter(*knight);
+    arena.showCharacter(*mage);
+    arena.showCharacter(*priest);
+    arena.showCharacter(*paladin);
+    arena.showCharacter(*archon);
+
+    // проверяем что прототип не изменился
+    Character* freshArchon = registry.createClone("boss_archon");
+    std::cout << "\nOriginal prototype clone (untouched, before battle)" << std::endl;
+    arena.showCharacter(*freshArchon);
+
+    // драться можно 
+    arena.fight(*knight, *archon);
+    delete freshArchon;
+    freshArchon = registry.createClone("boss_archon");
+    std::cout << "\nOriginal prototype clone (untouched, after battle)" << std::endl;
+    arena.showCharacter(*freshArchon);
+
 
     // Освобождаем память клонов (эталоны удалит деструктор CharacterRegistry)
-    delete knight1;
-    delete knight2;
+    delete knight;
     delete mage;
-    delete boss;
-    delete freshBoss;
+    delete priest;
+    delete paladin;
+    delete archon;
+    delete freshArchon;
 
     return 0;
 }
